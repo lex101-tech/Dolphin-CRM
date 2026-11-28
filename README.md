@@ -16,8 +16,8 @@ This is Project 2 for INFO2180.
 - index.php,style.css,notes,php, helpers + "P5" section of app.js, slides -> P5 / Alani
 
 ## To be done as group
-Make canva slides (approximately 6)
-Scrum presentation
+- Make canva slides (approximately 6)
+- Scrum presentation
 
 ## Final checklist (from the assignment)
 - [ ] Login with email + password, PHP session, Logout destroys session -> login page
