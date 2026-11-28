@@ -1,6 +1,6 @@
 # Dolphin-CRM
 This is Project 2 for INFO2180.
-** Code to be done by December 6th **
+**Code to be done by December 6th**
 
 ## Overall Setup
 1. Ensure everybody has XAMPP installed.
