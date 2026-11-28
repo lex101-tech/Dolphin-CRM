@@ -9,11 +9,11 @@ This is Project 2 for INFO2180.
 4. Open http://localhost/DOLPHIN-CRM/login.php. --> admin@project2.com  / password123
 
 ## Who does what(each member)
-schema.sql, db.php, login.php ->  P1 / Rihanna
-users.php + "P2" section of app.js -> P2 / Renardo
-'list' case in contacts.php + "P3" section of app.js -> P3 / Nathan
-other cases in contacts.php + "P4" section of app.js -> P4 / Alexandria
-index.php,style.css,notes,php, helpers + "P5" section of app.js, slides -> P5 / Alani
+- schema.sql, db.php, login.php ->  P1 / Rihanna
+- users.php + "P2" section of app.js -> P2 / Renardo
+- 'list' case in contacts.php + "P3" section of app.js -> P3 / Nathan
+- other cases in contacts.php + "P4" section of app.js -> P4 / Alexandria
+- index.php,style.css,notes,php, helpers + "P5" section of app.js, slides -> P5 / Alani
 
 ## To be done as group
 Make canva slides (approximately 6)
