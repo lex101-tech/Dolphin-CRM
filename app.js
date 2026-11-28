@@ -1,0 +1,204 @@
+// All screens load into #content with fetch() - the browser never refreshes.
+// Each person ONLY edits inside their own section to avoid merge conflicts.
+
+const content = document.getElementById('content');
+const IS_ADMIN = document.body.dataset.isAdmin === '1';
+const USER_ID = document.body.dataset.userId;
+
+/* =====================================================
+   SHARED HELPERS (P5)
+   ===================================================== */
+// const res = await api('users.php?action=list');
+// const res = await api('users.php?action=add', formElement);
+async function api(url, formOrData = null) {
+    const options = {};
+    if (formOrData) {
+        options.method = 'POST';
+        options.body = formOrData instanceof FormData ? formOrData : new FormData(formOrData);
+    }
+    const response = await fetch(url, options);
+    return response.json(); // { success, message, data }
+}
+
+function showMessage(el, text, success) {
+    el.innerHTML = `<div class="message ${success ? 'success' : 'error'}">${esc(text)}</div>`;
+}
+
+// ALWAYS escape database text before putting it in innerHTML
+function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str ?? '';
+    return d.innerHTML;
+}
+
+function formatDate(str) {
+    const d = new Date(String(str).replace(' ', 'T'));
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+document.querySelectorAll('[data-view]').forEach(link => {
+    link.addEventListener('click', e => { e.preventDefault(); loadView(link.dataset.view); });
+});
+
+document.getElementById('logout-link').addEventListener('click', async e => {
+    e.preventDefault();
+    // TODO (P5): await fetch('login.php?action=logout'); then window.location = 'login.php';
+});
+
+function loadView(view, param = null) {
+    switch (view) {
+        case 'dashboard':   return renderDashboard();
+        case 'new-contact': return renderNewContact();
+        case 'contact':     return renderContactDetail(param); // param = contact id
+        case 'users':       return renderUsersList();
+        case 'new-user':    return renderNewUser();
+    }
+}
+
+/* =====================================================
+   P2 - USERS (admin only)   [Figures 2 and 3]
+   ===================================================== */
+async function renderUsersList() {
+    content.innerHTML = `
+        <div class="page-header">
+            <h1>Users</h1>
+            <button class="btn btn-primary" id="add-user-btn">+ Add User</button>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr></thead>
+                <tbody id="users-body"></tbody>
+            </table>
+        </div>`;
+    document.getElementById('add-user-btn').onclick = () => loadView('new-user');
+    // TODO (P2): const res = await api('users.php?action=list');
+    // TODO (P2): fill #users-body with one <tr> per user (full name, email, role, created_at) - use esc()
+}
+
+function renderNewUser() {
+    content.innerHTML = `
+        <h1>New User</h1>
+        <div class="card">
+            <div id="user-message"></div>
+            <form id="user-form">
+                <div class="form-grid">
+                    <div><label>First Name</label><input name="firstname" placeholder="Jane"></div>
+                    <div><label>Last Name</label><input name="lastname" placeholder="Doe"></div>
+                    <div><label>Email</label><input name="email" placeholder="something@example.com"></div>
+                    <div><label>Password</label><input type="password" name="password"></div>
+                    <div><label>Role</label>
+                        <select name="role"><option>Member</option><option>Admin</option></select></div>
+                </div>
+                <p><button type="submit" class="btn btn-primary">Save</button></p>
+            </form>
+        </div>`;
+    // TODO (P2): on submit: preventDefault(), const res = await api('users.php?action=add', form)
+    // TODO (P2): showMessage(document.getElementById('user-message'), res.message, res.success); reset form on success
+    // TODO (P2): (optional) check the password regex in JS before sending
+}
+
+/* =====================================================
+   P3 - DASHBOARD   [Figure 4]
+   ===================================================== */
+async function renderDashboard(filter = 'all') {
+    content.innerHTML = `
+        <div class="page-header">
+            <h1>Dashboard</h1>
+            <button class="btn btn-primary" id="add-contact-btn">+ Add Contact</button>
+        </div>
+        <div class="card">
+            <p><strong>Filter By:</strong>
+                <a href="#" data-filter="all">All</a> |
+                <a href="#" data-filter="sales">Sales Leads</a> |
+                <a href="#" data-filter="support">Support</a> |
+                <a href="#" data-filter="mine">Assigned to me</a>
+            </p>
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Company</th><th>Type</th><th></th></tr></thead>
+                <tbody id="contacts-body"></tbody>
+            </table>
+        </div>`;
+    document.getElementById('add-contact-btn').onclick = () => loadView('new-contact');
+    // TODO (P3): wire the [data-filter] links -> renderDashboard(link.dataset.filter); bold the active one
+    // TODO (P3): const res = await api('contacts.php?action=list&filter=' + filter);
+    // TODO (P3): fill #contacts-body: "Title Firstname Lastname" (clickable), email, company,
+    //            type badge (class badge-sales / badge-support), and a "View" link
+    // TODO (P3): clicking the name OR "View" -> loadView('contact', contact.id)
+}
+
+/* =====================================================
+   P4 - NEW CONTACT + CONTACT DETAILS   [Figures 5 and 6]
+   ===================================================== */
+async function renderNewContact() {
+    content.innerHTML = `
+        <h1>New Contact</h1>
+        <div class="card">
+            <div id="contact-message"></div>
+            <form id="contact-form">
+                <div><label>Title</label>
+                    <select name="title"><option>Mr</option><option>Mrs</option><option>Ms</option><option>Dr</option><option>Prof</option></select></div>
+                <div class="form-grid">
+                    <div><label>First Name</label><input name="firstname" placeholder="Jane"></div>
+                    <div><label>Last Name</label><input name="lastname" placeholder="Doe"></div>
+                    <div><label>Email</label><input name="email" placeholder="something@example.com"></div>
+                    <div><label>Telephone</label><input name="telephone"></div>
+                    <div><label>Company</label><input name="company"></div>
+                    <div><label>Type</label>
+                        <select name="type"><option>Sales Lead</option><option>Support</option></select></div>
+                    <div><label>Assigned To</label><select name="assigned_to" id="assigned-to"></select></div>
+                </div>
+                <p><button type="submit" class="btn btn-primary">Save</button></p>
+            </form>
+        </div>`;
+    // TODO (P4): const users = await api('contacts.php?action=user_options'); fill #assigned-to with <option value=id>Full Name</option>
+    // TODO (P4): on submit -> api('contacts.php?action=create', form) -> showMessage(#contact-message, ...)
+}
+
+async function renderContactDetail(id) {
+    content.innerHTML = `
+        <div class="page-header">
+            <div>
+                <h1 id="contact-name"></h1>
+                <small id="contact-created"></small><br>
+                <small id="contact-updated"></small>
+            </div>
+            <div>
+                <button class="btn btn-green" id="assign-btn">Assign to me</button>
+                <button class="btn btn-yellow" id="switch-btn"></button>
+            </div>
+        </div>
+        <div class="card form-grid" id="contact-info"></div>
+        <div class="card" id="notes-section"></div>`;
+    // TODO (P4): const res = await api('contacts.php?action=view&id=' + id);
+    // TODO (P4): fill #contact-name ("Mr. Michael Scott"), #contact-created ("Created on <date> by <name>"),
+    //            #contact-updated ("Updated on <date>")
+    // TODO (P4): fill #contact-info with Email, Telephone, Company, Assigned To
+    // TODO (P4): #switch-btn label = "Switch to Support" if type is Sales Lead, else "Switch to Sales Lead"
+    // TODO (P4): #assign-btn -> api('contacts.php?action=assign', FormData with id) -> reload with renderContactDetail(id)
+    // TODO (P4): #switch-btn -> api('contacts.php?action=switch', FormData with id) -> reload with renderContactDetail(id)
+    // TODO (P4): at the end call renderNotes(id, res.data.firstname)   <-- P5's function
+}
+
+/* =====================================================
+   P5 - NOTES (inside #notes-section)   [Figure 7]
+   ===================================================== */
+async function renderNotes(contactId, contactFirstName) {
+    const section = document.getElementById('notes-section');
+    section.innerHTML = `
+        <h3>Notes</h3>
+        <div id="notes-list"></div>
+        <div id="note-message"></div>
+        <form id="note-form">
+            <label>Add a note about ${esc(contactFirstName)}</label>
+            <textarea name="comment" rows="4" placeholder="Enter details here"></textarea>
+            <p style="text-align:right"><button type="submit" class="btn btn-primary">Add Note</button></p>
+        </form>`;
+    // TODO (P5): const res = await api('notes.php?action=list&contact_id=' + contactId);
+    // TODO (P5): fill #notes-list: author full name, comment (esc!), date + time
+    // TODO (P5): on submit -> FormData with contact_id + comment -> api('notes.php?action=add', fd)
+    //            -> showMessage(#note-message, ...) -> renderNotes(contactId, contactFirstName)
+    // TODO (P5): after a note is added, the "Updated on" text above is stale -> refresh it (e.g. call renderContactDetail(contactId))
+}
+
+// Start on the dashboard
+loadView('dashboard');

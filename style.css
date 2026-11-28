@@ -1,0 +1,39 @@
+/* ===== OWNER: P5 ===== */
+/* Basic layout so the wireframes line up. Polish the TODOs if time allows. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f3f4f6; color: #1f2937; }
+.topbar { background: #1f2937; color: #fff; padding: 12px 24px; font-size: 14px; }
+.footer { text-align: center; font-size: 12px; color: #6b7280; padding: 24px; }
+
+.layout { display: flex; min-height: calc(100vh - 44px); }
+.sidebar { width: 200px; padding: 16px; background: #fff; border-right: 1px solid #e5e7eb; }
+.sidebar a { display: block; padding: 8px 0; color: #111; text-decoration: none; font-size: 14px; }
+#content { flex: 1; padding: 24px; }
+
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #f0f0f0; }
+
+.btn { border: 0; border-radius: 4px; padding: 8px 14px; color: #fff; cursor: pointer; }
+.btn-primary { background: #4f46e5; }
+.btn-green { background: #22c55e; }
+.btn-yellow { background: #facc15; color: #111; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid label { display: block; font-size: 13px; margin-bottom: 4px; }
+input, select, textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 4px; }
+
+.badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+.badge-sales { background: #facc15; }
+.badge-support { background: #4f46e5; color: #fff; }
+
+.message.success { color: #166534; background: #dcfce7; padding: 8px; border-radius: 4px; margin-bottom: 12px; }
+.message.error   { color: #991b1b; background: #fee2e2; padding: 8px; border-radius: 4px; margin-bottom: 12px; }
+
+.login-box { max-width: 400px; margin: 60px auto 0; text-align: center; }
+.login-box input, .login-box button { margin-bottom: 10px; }
+
+/* TODO (P5): highlight the active sidebar link */
+/* TODO (P5): style the contact details header (avatar, name, created/updated text) */
+/* TODO (P5): style the notes list and the "Add a note" box */
