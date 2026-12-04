@@ -71,8 +71,32 @@ async function renderUsersList() {
             </table>
         </div>`;
     document.getElementById('add-user-btn').onclick = () => loadView('new-user');
-    // TODO (P2): const res = await api('users.php?action=list');
-    // TODO (P2): fill #users-body with one <tr> per user (full name, email, role, created_at) - use esc()
+
+    const body = document.getElementById('users-body');
+    body.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+
+    let res;
+    try {
+        res = await api('users.php?action=list');
+    } catch (err) {
+        body.innerHTML = '<tr><td colspan="4">Could not load users.</td></tr>';
+        return;
+    }
+    if (!res.success) {
+        body.innerHTML = `<tr><td colspan="4">${esc(res.message)}</td></tr>`;
+        return;
+    }
+    if (res.data.length === 0) {
+        body.innerHTML = '<tr><td colspan="4">No users found.</td></tr>';
+        return;
+    }
+    body.innerHTML = res.data.map(u => `
+        <tr>
+            <td><strong>${esc(u.firstname)} ${esc(u.lastname)}</strong></td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(u.role)}</td>
+            <td>${esc(String(u.created_at).slice(0, 16))}</td>
+        </tr>`).join('');
 }
 
 function renderNewUser() {
@@ -92,9 +116,33 @@ function renderNewUser() {
                 <p><button type="submit" class="btn btn-primary">Save</button></p>
             </form>
         </div>`;
-    // TODO (P2): on submit: preventDefault(), const res = await api('users.php?action=add', form)
-    // TODO (P2): showMessage(document.getElementById('user-message'), res.message, res.success); reset form on success
-    // TODO (P2): (optional) check the password regex in JS before sending
+    const form = document.getElementById('user-form');
+    const msg = document.getElementById('user-message');
+
+    form.addEventListener('submit', async e => {
+        e.preventDefault(); // no page refresh
+
+        const missing = ['firstname', 'lastname', 'email', 'password'].some(name => form[name].value.trim() === '');
+        if (missing) {
+            return showMessage(msg, 'Please fill in all fields', false);
+        }
+        // Same rule as users.php (the server check is the one that counts)
+        if (!/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$/.test(form.password.value)) {
+            return showMessage(msg, 'Password must be at least 8 characters and contain a number, a lowercase letter and a capital letter', false);
+        }
+
+        const saveBtn = form.querySelector('button[type="submit"]');
+        saveBtn.disabled = true;
+        try {
+            const res = await api('users.php?action=add', form);
+            showMessage(msg, res.message, res.success);
+            if (res.success) form.reset();
+        } catch (err) {
+            showMessage(msg, 'Could not reach the server. Please try again.', false);
+        } finally {
+            saveBtn.disabled = false;
+        }
+    });
 }
 
 /* =====================================================
