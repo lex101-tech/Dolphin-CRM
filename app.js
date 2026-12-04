@@ -151,8 +151,23 @@ async function renderNewContact() {
             </form>
         </div>`;
     // TODO (P4): const users = await api('contacts.php?action=user_options'); fill #assigned-to with <option value=id>Full Name</option>
+    const users = await api('contacts.php?action=user_options'); 
+    const select = document.getElementById('assigned-to');
+    if (users.success) {
+        select.innerHTML = users.data
+            .map(u => `<option value="${u.id}">${esc(u.firstname)} ${esc(u.lastname)}</option>`)
+            .join('');
+    }
     // TODO (P4): on submit -> api('contacts.php?action=create', form) -> showMessage(#contact-message, ...)
-}
+    const form = document.getElementById('contact-form');
+    const message = document.getElementById('contact-message');
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const res = await api('contacts.php?action=create', form);
+        showMessage(message, res.message, res.success);
+        if (res.success) form.reset();
+        });
+    }
 
 async function renderContactDetail(id) {
     content.innerHTML = `
@@ -177,6 +192,44 @@ async function renderContactDetail(id) {
     // TODO (P4): #assign-btn -> api('contacts.php?action=assign', FormData with id) -> reload with renderContactDetail(id)
     // TODO (P4): #switch-btn -> api('contacts.php?action=switch', FormData with id) -> reload with renderContactDetail(id)
     // TODO (P4): at the end call renderNotes(id, res.data.firstname)   <-- P5's function
+
+    const res = await api('contacts.php?action=view&id=' + id);
+    if (!res.success) {
+        content.innerHTML = `<div class="message error">${esc(res.message)}</div>`;
+        return;
+    }
+
+    const c = res.data;
+
+    document.getElementById('contact-name').textContent = `${c.title}. ${c.firstname} ${c.lastname}`;
+    document.getElementById('contact-created').textContent = `Created on ${formatDate(c.created_at)} by ${c.created_by_name}`;
+    document.getElementById('contact-updated').textContent = `Updated on ${formatDate(c.updated_at)}`;
+
+    document.getElementById('contact-info').innerHTML = `
+        <div><label>Email</label><div>${esc(c.email)}</div></div>
+        <div><label>Telephone</label><div>${esc(c.telephone)}</div></div>
+        <div><label>Company</label><div>${esc(c.company)}</div></div>
+        <div><label>Assigned To</label><div>${esc(c.assigned_to_name)}</div></div>`;
+
+
+    const switchBtn = document.getElementById('switch-btn');
+    switchBtn.textContent = c.type === 'Sales Lead' ? 'Switch to Support' : 'Switch to Sales Lead';
+
+    document.getElementById('assign-btn').addEventListener('click', async () => {
+        const fd = new FormData();
+        fd.append('id', id);
+        await api('contacts.php?action=assign', fd);
+        renderContactDetail(id);
+    });
+
+    switchBtn.addEventListener('click', async () => {
+        const fd = new FormData();
+        fd.append('id', id);
+        await api('contacts.php?action=switch', fd);
+        renderContactDetail(id);
+    });
+
+    renderNotes(id, c.firstname);
 }
 
 /* =====================================================
