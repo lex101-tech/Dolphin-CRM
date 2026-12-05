@@ -37,5 +37,6 @@ CREATE TABLE IF NOT EXISTS Notes (
 );
 
 -- Default admin: admin@project2.com / password123 (bcrypt hash from password_hash)
-INSERT INTO Users (firstname, lastname, password, email, role)
+-- Made the admin insert re-runnable (P1).
+INSERT IGNORE INTO Users (firstname, lastname, password, email, role)
 VALUES ('Admin', 'User', '$2y$10$8t75VSRgF/12h4HbY716WuynmxGoBxb59jfYfBf6DObFVUuvUVcMm', 'admin@project2.com', 'Admin');
