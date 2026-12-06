@@ -167,8 +167,47 @@ async function renderDashboard(filter = 'all') {
             </table>
         </div>`;
     document.getElementById('add-contact-btn').onclick = () => loadView('new-contact');
+    document.querySelectorAll('[data-filter]').forEach(link => {
+    if (link.dataset.filter === filter) {
+         link.style.fontWeight = 'bold';
+        } else {
+            link.style.fontWeight = 'normal';
+        }
+        link.addEventListener('click', e => { 
+        e.preventDefault() 
+        renderDashboard(link.dataset.filter)
+    })
+});
+const res = await  api('contacts.php?action=list&filter=' + filter);
+
+const body = document.getElementById('contacts-body')
+ if (!res.success) {
+        body.innerHTML = `<tr><td colspan="5">${esc(res.message)}</td></tr>`;
+        return;
+    }
+if(res.data.length === 0) {
+    body.innerHTML = `<tr><td colspan="5">${esc('No contacts found')}</td></tr>`;
+        return;
+}
+body.innerHTML = res.data.map (contact => `
+    
+    <tr>
+        <td> <strong> <a href="#" data-contact-id="${contact.id}"> ${esc(contact.title)} ${esc(contact.firstname)} ${esc(contact.lastname)} </a> </strong> </td>
+        <td> ${esc(contact.email)}</td>
+        <td> ${esc(contact.company)}</td>
+        <td> <span class = 'badge ${contact.type === 'Sales Lead' ? 'badge-sales' : 'badge-support'} '>
+         ${esc(contact.type)} </span> </td>
+        <td>   <a href="#" data-contact-id="${contact.id}">View</a></td>
+        </tr>
+    `).join('');
+    body.querySelectorAll('[data-contact-id]').forEach(link => {
+    link.addEventListener('click', e => {
+        e.preventDefault();
+        loadView('contact', link.dataset.contactId);
+    });
+});
     // TODO (P3): wire the [data-filter] links -> renderDashboard(link.dataset.filter); bold the active one
-    // TODO (P3): const res = await api('contacts.php?action=list&filter=' + filter);
+    
     // TODO (P3): fill #contacts-body: "Title Firstname Lastname" (clickable), email, company,
     //            type badge (class badge-sales / badge-support), and a "View" link
     // TODO (P3): clicking the name OR "View" -> loadView('contact', contact.id)
