@@ -25,7 +25,9 @@ CREATE TABLE IF NOT EXISTS Contacts (
     assigned_to INTEGER,                     -- Users.id
     created_by INTEGER NOT NULL,             -- Users.id
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (assigned_to) REFERENCES Users(id) ON DELETE SET NULL,          -- If a user is deleted, set assigned_to to NULL
+    FOREIGN KEY (created_by)  REFERENCES Users(id)                              -- If a user is deleted, delete the contact
 );
 
 CREATE TABLE IF NOT EXISTS Notes (
@@ -33,7 +35,9 @@ CREATE TABLE IF NOT EXISTS Notes (
     contact_id INTEGER NOT NULL,
     comment TEXT NOT NULL,
     created_by INTEGER NOT NULL,             -- Users.id
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (contact_id) REFERENCES Contacts(id) ON DELETE CASCADE,         -- Delete notes if contact is deleted
+    FOREIGN KEY (created_by) REFERENCES Users(id)                               -- Delete notes if user is deleted
 );
 
 -- Default admin: admin@project2.com / password123 (bcrypt hash from password_hash)
