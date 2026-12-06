@@ -1,6 +1,7 @@
 <?php
 // ===== OWNER: P1 =====
 // Shared by every PHP file: require_once 'db.php';
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
 session_start();
 
 $host = 'localhost';
