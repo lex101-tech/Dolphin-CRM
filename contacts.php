@@ -12,6 +12,31 @@ switch ($action) {
     // GET contacts.php?action=list&filter=all|sales|support|mine
     case 'list':
         $filter = $_GET['filter'] ?? 'all';
+        $dataset = "SELECT id, title, firstname, lastname, email, company, type
+        FROM Contacts";
+        $params = [];
+            switch($filter) {
+        case 'all':
+            break;
+        case 'sales':
+            $dataset .= " WHERE type = ?";
+            $params[] = 'Sales Lead';
+            break;
+        case 'support':
+            $dataset .= " WHERE type = ?";
+            $params[] = 'Support';
+            break;
+        case 'mine':
+            $dataset .= " WHERE assigned_to = ?";
+            $params[] = $_SESSION['user_id'];
+            break;
+        }
+
+        $stmt = $pdo->prepare($dataset);
+        $stmt ->execute($params);
+
+        $fetched = $stmt->fetchAll();
+        json_response(true,'',$fetched);
         // TO DO (P3): all -> no WHERE | sales -> type='Sales Lead' | support -> type='Support'
         //            mine -> assigned_to = $_SESSION['user_id']
         // TO DO (P3): SELECT id, title, firstname, lastname, email, company, type FROM Contacts (prepared statement)
