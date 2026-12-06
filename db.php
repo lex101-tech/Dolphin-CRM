@@ -42,6 +42,7 @@ function require_admin() {
 }
 
 // Trim + strip tags. Still ALWAYS use prepared statements for SQL.
+// HTML-escapes its input. Don't use before saving to the DB (esc() in app.js already escapes on output).
 function clean($value) {
     return htmlspecialchars(trim($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
