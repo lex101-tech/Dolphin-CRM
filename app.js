@@ -43,6 +43,8 @@ document.querySelectorAll('[data-view]').forEach(link => {
 document.getElementById('logout-link').addEventListener('click', async e => {
     e.preventDefault();
     // TODO (P5): await fetch('login.php?action=logout'); then window.location = 'login.php';
+    await fetch ('login.php?action=logout');
+    window.location = 'login.php';
 });
 
 function loadView(view, param = null) {
@@ -338,6 +340,51 @@ async function renderNotes(contactId, contactFirstName) {
     // TODO (P5): on submit -> FormData with contact_id + comment -> api('notes.php?action=add', fd)
     //            -> showMessage(#note-message, ...) -> renderNotes(contactId, contactFirstName)
     // TODO (P5): after a note is added, the "Updated on" text above is stale -> refresh it (e.g. call renderContactDetail(contactId))
+
+    const list = document.getElementById('notes-list');
+    const msg = document.getElementById('note-message');
+    const form = document.getElementById('note-form');
+
+    try{
+        const res = await api ('notes.php?action=list&contact_id' + contactId);
+        if (!res.success){
+            list.innerHTML = `<p>${esc(res.message)}</p>`;
+
+        } else if (res.data.length === 0){
+            list.innerHTML = '<p class="no-notes">No notes yet.</p';
+
+        }else {
+            list.innerHTML = res.data.map(n => `
+                <div class="note>
+                   <strong>${esc(n.firstname)} ${esc(n.lastname)}</strong>
+                   <p>${esc(n.comment)}</p>
+                   <small>${esc(formatDate(n.created_at))} at ${esc(String(n.created_at).slice(11, 16))}</small>
+                </div> `).join('');
+        }
+    } catch (err){
+        list.innerHTML = '<p>Could not load notes. </p>';
+    }
+
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (form.comment.value.trim() === '') {
+            return showMessage(msg, 'Please enter a note', false);
+        }
+        const fd = new FormData(form);
+        fd.append('contact_id', contactId);
+        try {
+            const res = await api('notes.php?action=add', fd);
+            if (res.success) {
+                // Re-rendering the detail page refreshes "Updated on" and reloads the notes
+                await renderContactDetail(contactId);
+            } else {
+                showMessage(msg, res.message, false);
+            }
+        } catch (err) {
+            showMessage(msg, 'Could not reach the server. Please try again.', false);
+        }
+    });
+
 }
 
 // Start on the dashboard
