@@ -37,3 +37,9 @@ input, select, textarea { width: 100%; padding: 8px; border: 1px solid #d1d5db; 
 /* TODO (P5): highlight the active sidebar link */
 /* TODO (P5): style the contact details header (avatar, name, created/updated text) */
 /* TODO (P5): style the notes list and the "Add a note" box */
+
+.sidebar a.active { font-weight: bold; color: #4f46e5; }
+.note { border-bottom: 1px solid #e5e7eb; padding: 12px 0; }
+.note p { margin: 6px 0; white-space: pre-wrap; }
+.note small { color: #6b7280; }
+#note-form textarea { resize: vertical; margin-bottom: 8px; }
